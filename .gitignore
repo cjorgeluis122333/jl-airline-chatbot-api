@@ -6,3 +6,12 @@
 # Local RAG working files (saved web pages and review notes)
 knowledge/sources/
 knowledge/review/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# Local data outputs (chunks.jsonl, raw/, processed/)
+data/
+PLAN_EMBEDDINGS.md
