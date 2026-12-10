@@ -14,4 +14,3 @@ __pycache__/
 
 # Local data outputs (chunks.jsonl, raw/, processed/)
 data/
-PLAN_EMBEDDINGS.md

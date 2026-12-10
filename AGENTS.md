@@ -95,14 +95,14 @@ data/                    # salidas locales (raw/, processed/, chunks.jsonl); no 
 
 ## 5. Estado actual
 
-- Existe la estructura de carpetas; casi todos los archivos de `app/`, `scripts/` y `evals/` están **vacíos**.
-  `app/main.py` solo expone `GET /health`.
-- La base de conocimiento (`knowledge/static/`) está hecha: baggage, booking, check_in, loyalty, services,
+- Base de conocimiento (`knowledge/static/`) hecha: baggage, booking, check_in, loyalty, services,
   travel_documents.
-- El flujo de embeddings está **planificado, sin implementar**: ver `PLAN_EMBEDDINGS.md` (fuente de verdad
-  para troceado, tablas `documents`/`document_chunks`, ingesta incremental por hash y búsqueda).
-- Pendiente: la conexión a Neon desde el equipo local se corta (`WinError 10054`); ver sección 10 del plan.
-  `migrations/env.py` aún no lee `DATABASE_URL` ni tiene `target_metadata`.
+- Flujo de embeddings **implementado** (ver `PLAN_EMBEDDINGS.md`): `app/services/chunking.py`,
+  `embeddings.py`, `rag.py`, `scripts/ingest_documents.py`, modelos `documents`/`document_chunks`,
+  migración `0001` y `evals/run_eval.py`. Probado contra un pgvector local con vectores simulados.
+- Pendiente: la conexión a Neon desde el equipo local se corta (sección 10 del plan), así que la migración,
+  la ingesta real y la evaluación (que fija `RAG_MIN_SIMILARITY`) no se han ejecutado allí.
+- Siguen **vacíos**: chat, LLM, vuelos, sesión, rate limit y sus rutas. `app/main.py` solo expone `GET /health`.
 
 ## 6. Arquitectura prevista del chat
 

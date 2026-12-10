@@ -58,3 +58,6 @@ jl-airline-chatbot-api/
 ├── data/
 ├── .env / .env.example / .gitignore / README.md
 ```
+
+uv run python scripts/ingest_documents.py
+uv run python evals/run_eval.py
