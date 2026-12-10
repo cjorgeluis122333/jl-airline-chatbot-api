@@ -14,7 +14,7 @@ Travelling to the US or Canada? Learn about baggage allowances and extra perks f
 
 | **Origin** | **Destination** | **Economy Class** | **Executive/First Class** |
 |---|---|---|---|
-| India | Canada | Two pieces of up to 23 kg/50 lb each | Two pieces of up to 32 kg/70 lb each |
+| India | Canada | Two pieces of up to 23 kg/50 lb each (Economy Value fare: one piece of up to 23 kg/50 lb) | Two pieces of up to 32 kg/70 lb each |
 | Canada | India | Two pieces of up to 23 kg/50 lb each (Economy Value fare: one piece of up to 23 kg/50 lb) | Two pieces of up to 32 kg/70 lb each |
 
 | From | To | Economy - Value | Economy - Classic | Economy - Flex | Premium Economy - Value | Premium Economy - Flex | Business - Value | Business - Flex | First |
