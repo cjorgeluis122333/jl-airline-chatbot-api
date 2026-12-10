@@ -1,0 +1,8 @@
+
+.env
+.env.*
+!.env.example
+
+# Local RAG working files (saved web pages and review notes)
+knowledge/sources/
+knowledge/review/
