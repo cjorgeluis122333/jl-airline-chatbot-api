@@ -14,3 +14,4 @@ __pycache__/
 
 # Local data outputs (chunks.jsonl, raw/, processed/)
 data/
+FRONTEND_GIA.md

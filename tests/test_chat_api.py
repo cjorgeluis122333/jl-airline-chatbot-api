@@ -134,6 +134,27 @@ def test_origin(client, origin, status):
     assert ask(client, headers={"Origin": origin}).status_code == status
 
 
+def test_multiple_frontend_origins(client, monkeypatch):
+    monkeypatch.setattr(
+        get_settings(),
+        "frontend_origin",
+        "https://front.example/, http://localhost:3000,\nhttp://127.0.0.1:5173/",
+    )
+
+    for origin in (
+        "https://front.example",
+        "http://localhost:3000",
+        "http://127.0.0.1:5173",
+    ):
+        assert ask(client, headers={"Origin": origin}).status_code == 200
+
+
+def test_empty_frontend_origin_is_not_allowed(client, monkeypatch):
+    monkeypatch.setattr(get_settings(), "frontend_origin", "")
+
+    assert ask(client, headers={"Origin": "https://front.example"}).status_code == 403
+
+
 def test_rate_limit_returns_retry_after(client):
     ask(client)  # sin cookie: cuenta para la IP
     for _ in range(3):

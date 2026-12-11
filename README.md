@@ -117,7 +117,9 @@ primera parte, Safari no la bloquea y no hace falta CORS.
 
 ## Variables de entorno del chat
 
-`SESSION_SECRET` (obligatoria: sin ella `/chat` responde 503), `FRONTEND_ORIGIN` y `ENVIRONMENT`.
+`SESSION_SECRET` (obligatoria: sin ella `/chat` y `/chat/history` responden 503), `FRONTEND_ORIGIN` y
+`ENVIRONMENT`. `FRONTEND_ORIGIN` admite varios orígenes separados por comas, por ejemplo
+`https://jl-airline-chatbot.vercel.app,http://localhost:5173,http://localhost:3000,http://127.0.0.1:5173`.
 El resto, con sus valores por defecto, en `.env.example`.
 
 ## Evaluación en el servidor
@@ -126,3 +128,80 @@ El resto, con sus valores por defecto, en `.env.example`.
 (`system_instruction` en los dos modelos), con la cabecera `X-Admin-Token`. El resultado se
 consulta en `GET /admin/job`.
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Qué llama el frontend
+
+┌──────────────────────┬───────────────────────────────────────────────────────────────┐
+│    Método y ruta     │                            Cuándo                             │
+├──────────────────────┼───────────────────────────────────────────────────────────────┤
+│ POST /chat/stream    │ Al enviar un mensaje (la principal)                           │
+├──────────────────────┼───────────────────────────────────────────────────────────────┤
+│ GET /chat/history    │ Al cargar la página, para repintar la conversación            │
+├──────────────────────┼───────────────────────────────────────────────────────────────┤
+│ DELETE /chat/session │ En el botón "Nueva conversación"                              │
+├──────────────────────┼───────────────────────────────────────────────────────────────┤
+│ POST /chat           │ Alternativa sin streaming; no la necesitas si usas la primera │
+└──────────────────────┴───────────────────────────────────────────────────────────────┘
+
+En todas hay que poner credentials: "include"; sin eso la cookie no viaja y el bot no recuerda nada.
+
+const API = "https://jl-airline-chatbot-api.onrender.com";
+
+async function sendMessage(message, { onMeta, onDelta, onDone, onError }) {
+  const res = await fetch(`${API}/chat/stream`, {
+    method: "POST",
+    credentials: "include",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ message }),
+  });
+
+  if (!res.ok) {
+    const { detail } = await res.json().catch(() => ({}));
+    return onError(typeof detail === "string" ? detail : "Request failed");
+  }
+
+  const handlers = { meta: onMeta, delta: onDelta, done: onDone, error: (d) => onError(d.message) };
+  const reader = res.body.pipeThrough(new TextDecoderStream()).getReader();
+  let buffer = "";
+
+  while (true) {
+    const { value, done } = await reader.read();
+    if (done) break;
+    buffer += value;
+    const blocks = buffer.split("\n\n");
+    buffer = blocks.pop(); // el último puede estar incompleto
+    for (const block of blocks) {
+      const event = block.match(/^event: (.*)$/m)?.[1];
+      const data = block.match(/^data: (.*)$/m)?.[1];
+      if (event && data) handlers[event]?.(JSON.parse(data));
+    }
+  }
+}
+
+- onMeta recibe las fuentes (sources, con título y URL).
+- onDelta recibe cada trozo de texto (text), que vas concatenando. Viene en Markdown.
+- onDone indica el final y qué fuentes se citaron (cited).
+
+Ten en cuenta que en el plan gratuito de Render la primera petición tras un rato inactivo puede tardar cerca de un minuto,
+así que muestra un indicador de carga.

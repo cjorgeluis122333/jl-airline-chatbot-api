@@ -57,8 +57,8 @@ def check_origin(request: Request) -> None:
     origin = request.headers.get("origin")
     if not origin:
         return
-    allowed = get_settings().frontend_origin.rstrip("/")
-    if origin == allowed or urlsplit(origin).netloc == request.headers.get("host"):
+    allowed = get_settings().allowed_frontend_origins
+    if origin in allowed or urlsplit(origin).netloc == request.headers.get("host"):
         return
     raise HTTPException(status_code=403, detail="Origin not allowed")
 

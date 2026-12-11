@@ -48,6 +48,19 @@ class Settings(BaseSettings):
     rate_limit_ip: str = "20/minute;200/day"
     rate_limit_global: str = "10/minute;500/day"
 
+    @property
+    def allowed_frontend_origins(self) -> list[str]:
+        """Orígenes CORS configurados en `FRONTEND_ORIGIN`.
+
+        Se acepta una lista separada por comas para poder usar el frontend desplegado
+        y uno o varios frontends locales durante el desarrollo.
+        """
+        return [
+            origin.strip().rstrip("/")
+            for origin in self.frontend_origin.replace("\n", ",").split(",")
+            if origin.strip()
+        ]
+
 
 @lru_cache
 def get_settings() -> Settings:

@@ -32,10 +32,10 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
 
 
 app = FastAPI(title="Air India Chatbot API", lifespan=lifespan)
-if origin := get_settings().frontend_origin.rstrip("/"):
+if origins := get_settings().allowed_frontend_origins:
     app.add_middleware(
         CORSMiddleware,
-        allow_origins=[origin],
+        allow_origins=origins,
         allow_credentials=True,
         allow_methods=["GET", "POST", "DELETE"],
         allow_headers=["Content-Type"],
