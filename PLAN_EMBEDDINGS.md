@@ -1,6 +1,6 @@
 # Plan del flujo de embeddings
 
-Estado: pasos 2-7 implementados y script del paso 8 escrito (2026-12-10); falta cargar en Neon y evaluar. Revisado el 2026-12-10 contra los documentos de `knowledge/static/`.
+Estado: pasos 2-7 implementados y script del paso 8 escrito (2026-12-10); cargado en Neon y evaluado en Render (top-5 100 %). Revisado el 2026-12-10 contra los documentos de `knowledge/static/`.
 
 ## 1. Alcance
 

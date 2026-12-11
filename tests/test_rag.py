@@ -1,4 +1,8 @@
-from app.services.rag import SearchResult, _within_budget, deduplicate
+from types import SimpleNamespace
+
+import pytest
+
+from app.services.rag import SearchResult, _within_budget, deduplicate, search
 
 
 def result(
@@ -25,3 +29,30 @@ def test_budget_drops_neighbors_before_results():
     assert [r.chunk_index for r in _within_budget(best, extra, None)] == [4, 5, 6, 9]
     assert [r.chunk_index for r in _within_budget(best, extra, 300)] == [4, 5, 9]
     assert [r.chunk_index for r in _within_budget(best, extra, 50)] == [5]
+
+
+@pytest.mark.parametrize(("threshold", "expected"), [(0.75, [0, 1]), (0.85, [])])
+async def test_threshold_only_looks_at_the_best_result(threshold, expected):
+    def row(index: int, content: str, distance: float):
+        chunk = SimpleNamespace(
+            document_id=1, chunk_index=index, section_path="S", content=content, token_count=1
+        )
+        document = SimpleNamespace(path="a.md", title="A", source_url="https://x")
+        return chunk, document, distance
+
+    class Session:
+        async def execute(self, _):
+            return [row(0, "first", 0.2), row(1, "second", 0.4)]
+
+    class Embedder:
+        model = "fake"
+
+        async def embed_query(self, _):
+            return [1.0] * 768
+
+    results = await search(
+        Session(), "q", min_similarity=threshold, neighbors=False, embedder=Embedder()
+    )
+
+    assert [r.chunk_index for r in results] == expected
+

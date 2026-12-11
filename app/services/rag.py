@@ -126,7 +126,10 @@ async def search(
     candidates = [
         _result(chunk, document, 1 - value) for chunk, document, value in rows
     ]
-    best = deduplicate([c for c in candidates if c.similarity >= min_similarity])[:k]
+    # El umbral decide si hay dato (mira solo el mejor); no recorta los demás resultados.
+    if not candidates or candidates[0].similarity < min_similarity:
+        return []
+    best = deduplicate(candidates)[:k]
 
     # Primero los resultados y después los vecinos, para que el límite de tokens recorte vecinos.
     seen = {(r.document_id, r.chunk_index) for r in best}

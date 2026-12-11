@@ -61,3 +61,18 @@ jl-airline-chatbot-api/
 
 uv run python scripts/ingest_documents.py
 uv run python evals/run_eval.py
+
+
+$u = "https://jl-airline-chatbot-api.onrender.com"
+$h = @{ "X-Admin-Token" = (Read-Host "mCPeN-NGYNhwYNJsq4pC5Qrd6kgfRcONp3s0ntgSRKU").Trim() }
+Invoke-RestMethod "$u/admin/job" -Headers $h
+
+
+
+$u = "https://jl-airline-chatbot-api.onrender.com"
+$h = @{ "X-Admin-Token" = "mCPeN-NGYNhwYNJsq4pC5Qrd6kgfRcONp3s0ntgSRKU" }
+Invoke-RestMethod "$u/admin/job" -Headers $h
+
+
+
+Invoke-RestMethod -Method Post "$u/admin/ingest" -Headers $h\

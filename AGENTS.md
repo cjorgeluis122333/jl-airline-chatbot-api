@@ -99,9 +99,12 @@ data/                    # salidas locales (raw/, processed/, chunks.jsonl); no 
   travel_documents.
 - Flujo de embeddings **implementado** (ver `PLAN_EMBEDDINGS.md`): `app/services/chunking.py`,
   `embeddings.py`, `rag.py`, `scripts/ingest_documents.py`, modelos `documents`/`document_chunks`,
-  migración `0001` y `evals/run_eval.py`. Probado contra un pgvector local con vectores simulados.
-- Pendiente: la conexión a Neon desde el equipo local se corta (sección 10 del plan), así que la migración,
-  la ingesta real y la evaluación (que fija `RAG_MIN_SIMILARITY`) no se han ejecutado allí.
+  migración `0001` y `evals/run_eval.py`.
+- Desplegado en https://jl-airline-chatbot-api.onrender.com, con los documentos cargados en Neon.
+  Evaluación del 2026-12-10: acierto top-5 100 %, MRR 0,954; sin respuesta máx. 0,752 y con respuesta
+  mín. 0,747, así que `RAG_MIN_SIMILARITY=0.74` (el LLM es la segunda barrera).
+- Desde el equipo local no se llega a Neon y a Gemini a la vez (según la red): cargar y evaluar con
+  `/admin/ingest` y `/admin/eval`.
 - Siguen **vacíos**: chat, LLM, vuelos, sesión, rate limit y sus rutas. `app/main.py` solo expone `GET /health`.
 
 ## 6. Arquitectura prevista del chat
