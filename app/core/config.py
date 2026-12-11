@@ -16,6 +16,8 @@ class Settings(BaseSettings):
 
     gemini_api_key: SecretStr = SecretStr("")
     database_url: SecretStr = SecretStr("")
+    # Protege /admin/*; vacío = esas rutas no existen.
+    admin_token: SecretStr = SecretStr("")
 
     answer_model: str = "gemini-3.5-flash-lite"
     answer_fallback_model: str = "gemma-4-26b-a4b-it"

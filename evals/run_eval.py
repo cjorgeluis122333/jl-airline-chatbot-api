@@ -9,6 +9,7 @@ import asyncio
 import statistics
 import sys
 import time
+from collections.abc import Callable
 from pathlib import Path
 from typing import NamedTuple
 
@@ -142,7 +143,7 @@ UNANSWERABLE = [
 ]
 
 
-async def main() -> None:
+async def evaluate(emit: Callable[[str], None] = print) -> None:
     ranks: list[int] = []
     answered: list[float] = []
     unanswered: list[float] = []
@@ -164,54 +165,48 @@ async def main() -> None:
             await asyncio.sleep(0.7)
             return [r for r in results if not r.is_neighbor], results
 
-    try:
-        async with get_sessionmaker()() as session:
-            for case in CASES:
-                best, results = await run(case.question)
-                rank = 0
-                for position, result in enumerate(best, 1):
-                    # Un vecino que contiene la respuesta cuenta en la posición de su resultado.
-                    group = [
-                        r
-                        for r in results
-                        if r.document_id == result.document_id
-                        and r.section_path == result.section_path
-                        and abs(r.chunk_index - result.chunk_index) <= 1
-                    ]
-                    if any(
-                        r.path == case.path
-                        and case.text.lower()
-                        in f"{r.section_path}\n{r.content}".lower()
-                        for r in group
-                    ):
-                        rank = position
-                        break
-                ranks.append(rank)
-                answered.append(best[0].similarity if best else 0.0)
-                if not rank:
-                    found = ", ".join(
-                        f"{r.path} ({r.similarity:.3f})" for r in best[:3]
-                    )
-                    print(f"FALLO  {case.question}\n       obtenido: {found}")
-            for question in UNANSWERABLE:
-                best, _ = await run(question)
-                unanswered.append(best[0].similarity if best else 0.0)
-    finally:
-        await get_engine().dispose()
+    async with get_sessionmaker()() as session:
+        for case in CASES:
+            best, results = await run(case.question)
+            rank = 0
+            for position, result in enumerate(best, 1):
+                # Un vecino que contiene la respuesta cuenta en la posición de su resultado.
+                group = [
+                    r
+                    for r in results
+                    if r.document_id == result.document_id
+                    and r.section_path == result.section_path
+                    and abs(r.chunk_index - result.chunk_index) <= 1
+                ]
+                if any(
+                    r.path == case.path
+                    and case.text.lower() in f"{r.section_path}\n{r.content}".lower()
+                    for r in group
+                ):
+                    rank = position
+                    break
+            ranks.append(rank)
+            answered.append(best[0].similarity if best else 0.0)
+            if not rank:
+                found = ", ".join(f"{r.path} ({r.similarity:.3f})" for r in best[:3])
+                emit(f"FALLO  {case.question}\n       obtenido: {found}")
+        for question in UNANSWERABLE:
+            best, _ = await run(question)
+            unanswered.append(best[0].similarity if best else 0.0)
 
     hit = sum(1 for rank in ranks if rank) / len(ranks)
     mrr = sum(1 / rank for rank in ranks if rank) / len(ranks)
-    print(
+    emit(
         f"\nAcierto en top-{K}: {hit:.0%} (objetivo ≥ {HIT_TARGET:.0%})  MRR: {mrr:.3f}"
     )
-    print(
+    emit(
         f"Latencia de search: mediana {statistics.median(latencies) * 1000:.0f} ms, "
         f"máxima {max(latencies) * 1000:.0f} ms"
     )
-    print(
+    emit(
         f"Similitud con respuesta:  mínima {min(answered):.3f}, mediana {statistics.median(answered):.3f}"
     )
-    print(
+    emit(
         f"Similitud sin respuesta: máxima {max(unanswered):.3f}, mediana {statistics.median(unanswered):.3f}"
     )
 
@@ -224,11 +219,18 @@ async def main() -> None:
             + sum(s < t for s in unanswered) / len(unanswered)
         ),
     )
-    print(
+    emit(
         f"Umbral sugerido: RAG_MIN_SIMILARITY={threshold:.3f} "
         f"(deja pasar {sum(s >= threshold for s in answered)}/{len(answered)} con respuesta y "
         f"{sum(s >= threshold for s in unanswered)}/{len(unanswered)} sin ella)"
     )
+
+
+async def main() -> None:
+    try:
+        await evaluate()
+    finally:
+        await get_engine().dispose()
 
 
 if __name__ == "__main__":

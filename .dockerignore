@@ -8,6 +8,5 @@ __pycache__/
 .ruff_cache/
 .mypy_cache/
 tests/
-evals/
 data/
 README.md

@@ -19,6 +19,9 @@ COPY app ./app
 COPY migrations ./migrations
 COPY alembic.ini ./
 COPY scripts ./scripts
+# Para /admin/ingest y /admin/eval
+COPY knowledge/static ./knowledge/static
+COPY evals ./evals
 
 # Usuario sin privilegios
 RUN useradd --create-home appuser && chown -R appuser /app

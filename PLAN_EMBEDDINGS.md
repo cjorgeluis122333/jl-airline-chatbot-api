@@ -139,7 +139,7 @@ document_chunks
 - Si se corta o se agota la cuota, al repetir continúa: los documentos ya guardados no cambian de hash.
 - Opción `--dry-run`: escribe `data/chunks.jsonl` y un resumen de tamaños, sin llamar a la API ni tocar la base.
   Añadir `data/` a `.gitignore`.
-- Se ejecuta desde el equipo local, no durante el despliegue.
+- Se ejecuta a mano (local o `POST /admin/ingest` en el servidor), no durante el despliegue.
 
 ## 8. Búsqueda (`app/services/rag.py`)
 

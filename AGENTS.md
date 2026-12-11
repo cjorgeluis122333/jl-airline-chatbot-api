@@ -124,7 +124,8 @@ mensaje → sesión (cookie firmada) + historial en BD
   Las correcciones de contradicciones ya aplicadas no se revierten. airindia.com no se puede descargar
   con herramientas: el usuario guarda las páginas desde el navegador.
 - Los `.md` no se modifican para la ingesta: la limpieza y el troceado se hacen al cargar.
-- La ingesta se ejecuta en local, no durante el despliegue.
+- La ingesta no se ejecuta durante el despliegue. Se lanza a mano, en local o en el servidor
+  (`POST /admin/ingest` con la cabecera `X-Admin-Token`; ver `app/api/routes/admin.py`).
 - El bot **no debe inventar políticas**: si el RAG no encuentra contexto suficiente, lo dice.
 - Respetar los límites de la capa gratuita (reintentos con espera ante 429).
 - Código y comentarios en el estilo existente; documentación del proyecto en español.

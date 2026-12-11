@@ -18,3 +18,5 @@ services:
         generateValue: true
       - key: FRONTEND_ORIGIN
         sync: false
+      - key: ADMIN_TOKEN
+        generateValue: true
