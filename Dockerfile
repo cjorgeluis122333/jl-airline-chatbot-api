@@ -33,5 +33,5 @@ EXPOSE 8000
 
 # Cada despliegue aplica las migraciones pendientes antes de arrancar (el plan gratuito de Render no
 # tiene preDeployCommand). Si fallan, no arranca y Render mantiene la versión anterior.
-# Render inyecta $PORT; en local usa 8000
-CMD ["sh", "-c", "alembic upgrade head && exec uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000}"]
+# Render inyecta $PORT; en local usa 8000. Las cabeceras de proxy dan la IP real al límite de peticiones.
+CMD ["sh", "-c", "alembic upgrade head && exec uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000} --proxy-headers --forwarded-allow-ips='*'"]

@@ -15,7 +15,7 @@ uv init --bare --python 3.12
 uv add "fastapi[standard]" pydantic-settings
 uv add "sqlalchemy[asyncio]" asyncpg alembic pgvector
 uv add google-genai openai httpx tenacity
-uv add slowapi itsdangerous structlog
+uv add limits itsdangerous structlog
 uv add beautifulsoup4 lxml pypdf trafilatura
 uv add --dev pytest pytest-asyncio pytest-cov respx ruff mypy
 
@@ -59,20 +59,70 @@ jl-airline-chatbot-api/
 ├── .env / .env.example / .gitignore / README.md
 ```
 
-uv run python scripts/ingest_documents.py
-uv run python evals/run_eval.py
+## Estado del proyecto
 
+- Respuestas RAG y conversación multi-turno implementadas con Gemini y respaldo Gemma.
+- API JSON y streaming SSE, historial en Neon, sesiones anónimas por cookie y límites de peticiones.
+- Pendiente: verificar el comportamiento de los modelos y el streaming con la API real en Render.
+- Fuera del alcance actual: detección de intención, búsqueda de vuelos e interfaz web (repositorio aparte).
 
-$u = "https://jl-airline-chatbot-api.onrender.com"
-$h = @{ "X-Admin-Token" = (Read-Host "mCPeN-NGYNhwYNJsq4pC5Qrd6kgfRcONp3s0ntgSRKU").Trim() }
-Invoke-RestMethod "$u/admin/job" -Headers $h
+## Configurar ADMIN_TOKEN
 
+```shell
+uv run python -c "import secrets; print(secrets.token_urlsafe(32))"
+```
 
+---
 
-$u = "https://jl-airline-chatbot-api.onrender.com"
-$h = @{ "X-Admin-Token" = "mCPeN-NGYNhwYNJsq4pC5Qrd6kgfRcONp3s0ntgSRKU" }
-Invoke-RestMethod "$u/admin/job" -Headers $h
+## API del chat
 
+| Ruta | Uso |
+|---|---|
+| `POST /chat/stream` | Respuesta en streaming (SSE) |
+| `POST /chat` | La misma respuesta completa en JSON `{message_id, answer, sources, cited, model}` |
+| `GET /chat/history` | Mensajes de la sesión actual |
+| `DELETE /chat/session` | Nueva conversación (borra la cookie) |
 
+Cuerpo: `{"message": "..."}` (1-1.000 caracteres, `Content-Type: application/json`).
 
-Invoke-RestMethod -Method Post "$u/admin/ingest" -Headers $h\
+Eventos del stream: `meta` (`sources`, `rewritten_question`), `delta` (`text`), `done`
+(`message_id`, `cited`, `model`, `fallback`, `latency_ms`) y `error` (`code`, `message`).
+Las citas `[n]` del texto se refieren al `id` de cada fuente.
+
+```bash
+curl -N -c cookies.txt -b cookies.txt http://localhost:8000/chat/stream \
+  -H "Content-Type: application/json" -d '{"message": "When does online check-in open?"}'
+```
+
+### Para el frontend
+
+`EventSource` solo hace `GET`: usar `fetch` con `ReadableStream` (o
+`@microsoft/fetch-event-source`) y `credentials: "include"`. Es **recomendable** que el frontend
+haga de proxy (`/api/*` → Render, por ejemplo con *rewrites* de Next.js): la cookie pasa a ser de
+primera parte, Safari no la bloquea y no hace falta CORS.
+
+## Decisiones de diseño
+
+- **Streaming:** el primer texto llega mucho antes que la respuesta completa. Gemma solo sustituye
+  a Gemini antes del primer token; si el fallo llega a mitad, se envía `error` para reintentar.
+- **Respuestas con fuente:** los fragmentos van numerados en el prompt. Sin contexto suficiente, el
+  modelo dice que no tiene el dato.
+- **Sesión anónima:** UUID en una cookie firmada (7 días), sin registro. En producción
+  (`ENVIRONMENT=production`) es `Secure; SameSite=None; Partitioned`.
+- **Historial:** en Neon; al modelo van los últimos 10 mensajes y las preguntas de seguimiento se
+  reescriben solo para buscar. Las sesiones inactivas 30 días se borran al arrancar.
+- **Límites:** en memoria (una sola instancia): 6/min por sesión, 20/min y 200/día por IP,
+  10/min y 500/día en total; 50 mensajes por conversación y una respuesta a la vez. La IP sale de
+  `X-Forwarded-For`, que el cliente puede falsear: el límite global es el que protege la cuota.
+
+## Variables de entorno del chat
+
+`SESSION_SECRET` (obligatoria: sin ella `/chat` responde 503), `FRONTEND_ORIGIN` y `ENVIRONMENT`.
+El resto, con sus valores por defecto, en `.env.example`.
+
+## Evaluación en el servidor
+
+`POST /admin/eval-chat` (conversaciones de referencia y latencia) y `POST /admin/check-llm`
+(`system_instruction` en los dos modelos), con la cabecera `X-Admin-Token`. El resultado se
+consulta en `GET /admin/job`.
+

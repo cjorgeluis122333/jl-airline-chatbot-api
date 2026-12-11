@@ -2,6 +2,7 @@
 
 from functools import lru_cache
 from pathlib import Path
+from typing import Literal
 
 from pydantic import SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -26,6 +27,26 @@ class Settings(BaseSettings):
 
     # Se fija con evals/run_eval.py; 0 = sin umbral.
     rag_min_similarity: float = 0.0
+
+    # `production` activa la cookie `Secure; SameSite=None; Partitioned`.
+    environment: Literal["local", "production"] = "local"
+    session_secret: SecretStr = SecretStr("")  # vacío = el chat responde 503
+    frontend_origin: str = ""
+
+    answer_temperature: float = 0.3
+    answer_max_output_tokens: int = 800
+    # False = el system prompt va antepuesto al primer turno del usuario.
+    answer_supports_system_instruction: bool = True
+    answer_fallback_supports_system_instruction: bool = True
+
+    chat_history_messages: int = 10
+    chat_max_message_chars: int = 1000
+    chat_max_session_messages: int = 50
+
+    # Sintaxis de `limits`; ajustar a las cuotas gratuitas de AI Studio.
+    rate_limit_session: str = "6/minute"
+    rate_limit_ip: str = "20/minute;200/day"
+    rate_limit_global: str = "10/minute;500/day"
 
 
 @lru_cache

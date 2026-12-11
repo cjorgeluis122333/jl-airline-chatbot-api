@@ -20,3 +20,5 @@ services:
         sync: false
       - key: ADMIN_TOKEN
         generateValue: true
+      - key: ENVIRONMENT
+        value: production

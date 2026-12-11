@@ -61,7 +61,7 @@ inglés + hindi · UI cuidada con estilo Air India · manejo de errores (fallos 
 | Base de datos | PostgreSQL en **Neon** con **pgvector**; SQLAlchemy async + asyncpg; migraciones con Alembic |
 | LLM de respuestas | `gemini-3.5-flash-lite` (respaldo `gemma-4-26b-a4b-it`); hay claves previstas para OpenRouter y Groq |
 | Embeddings | `gemini-embedding-2`, 768 dimensiones, distancia coseno |
-| Otras librerías | pydantic-settings, tenacity (reintentos), slowapi (rate limit), itsdangerous (cookie de sesión), structlog (logs) |
+| Otras librerías | pydantic-settings, tenacity (reintentos), limits (rate limit), itsdangerous (cookie de sesión), structlog (logs) |
 | Scraping/parsing | beautifulsoup4, lxml, trafilatura, pypdf |
 | Calidad | pytest, pytest-asyncio, respx, ruff, mypy |
 | Despliegue | Render (plan gratuito) con Docker; `render.yaml`, health check en `/health` |
@@ -105,7 +105,10 @@ data/                    # salidas locales (raw/, processed/, chunks.jsonl); no 
   mín. 0,747, así que `RAG_MIN_SIMILARITY=0.74` (el LLM es la segunda barrera).
 - Desde el equipo local no se llega a Neon y a Gemini a la vez (según la red): cargar y evaluar con
   `/admin/ingest` y `/admin/eval`.
-- Siguen **vacíos**: chat, LLM, vuelos, sesión, rate limit y sus rutas. `app/main.py` solo expone `GET /health`.
+- Chat y conversación **implementados** (ver `PLAN_ANSWER_AND_CONVERSATION.md`): `llm.py`, `chat.py`,
+  `history.py`, rutas `/chat*`, cookie de sesión, límites y migración `0002`. Falta probarlo con la API real
+  (`/admin/check-llm`, `/admin/eval-chat`) y ajustar los límites a las cuotas de AI Studio.
+- Siguen **vacíos**: detección de intención y vuelos (`flights.py`, `models/flight.py`).
 
 ## 6. Arquitectura prevista del chat
 

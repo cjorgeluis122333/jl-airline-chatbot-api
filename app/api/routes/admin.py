@@ -18,6 +18,8 @@ from app.services.chunking import load_documents
 from app.services.embeddings import get_embedder
 from app.services.ingest import KNOWLEDGE_DIR, ingest
 from app.services.rag import search
+from evals.check_llm import check_llm
+from evals.run_chat_eval import evaluate_chat
 from evals.run_eval import evaluate
 
 log = structlog.get_logger(__name__)
@@ -91,6 +93,16 @@ async def start_ingest() -> dict:
 @router.post("/eval", status_code=202)
 async def start_eval() -> dict:
     return job.start("eval", evaluate)
+
+
+@router.post("/eval-chat", status_code=202)
+async def start_chat_eval() -> dict:
+    return job.start("eval-chat", evaluate_chat)
+
+
+@router.post("/check-llm", status_code=202)
+async def start_llm_check() -> dict:
+    return job.start("check-llm", check_llm)
 
 
 @router.get("/job")
